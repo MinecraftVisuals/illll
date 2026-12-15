@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Unpack icons
+        run: |
+          mkdir -p app/src/main/assets
+          unzip -o iphone.zip -d app/src/main/assets
+          rm -rf app/src/main/assets/__MACOSX
+          ls -R app/src/main/assets
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StatusIcons-apk
+          path: app/build/outputs/apk/debug/app-debug.apk

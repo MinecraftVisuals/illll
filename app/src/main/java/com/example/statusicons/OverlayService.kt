@@ -160,6 +160,13 @@ class OverlayService : Service() {
                 winLp.height = size.second
                 wm.updateViewLayout(root, winLp)
             }
+
+            // Landscape: hide every icon. Portrait: they come back.
+            if (size.first > size.second) {
+                for (iv in views.values) iv.visibility = View.GONE
+                return
+            }
+
             val preview = Store.prefs(this).getBoolean("preview", false)
             val density = resources.displayMetrics.density
 
